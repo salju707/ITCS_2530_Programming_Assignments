@@ -5,6 +5,16 @@
 #include <windows.h> //for console colors
 using namespace std;
 
+// Store the photography settings.
+struct PhotoSettings
+{
+	string name;
+	double aperture;
+	double shutterDenom;
+	int iso;
+};
+
+
 //global constants
 const double FAST_SHUTTER = 250;   // 1/250 or faster
 const double SLOW_SHUTTER = 30;    // 1/30 or slower
@@ -43,6 +53,29 @@ bool saveReport(string name, double aperture, double shutterDenom, int iso,
 	double shutterMs, double brightness, double fasterShutter,
 	const double samples[], int size, double averageShutterMs);
 
+// Display the photography settings.
+void showPhotoSettings(PhotoSettings photo)
+{
+	cout << "\nPhotography Settings\n";
+	cout << "Name: " << photo.name << "\n";
+	cout << "Aperture: " << photo.aperture << "\n";
+	cout << "Shutter Speed: 1/" << photo.shutterDenom << "\n";
+	cout << "ISO: " << photo.iso << "\n";
+}
+
+// Give a tip based on the camera aperture.
+void showApertureTip(PhotoSettings photo)
+{
+	if (photo.aperture <= WIDE_APERTURE)
+	{
+		cout << "A wide aperture lets in more light.\n";
+	}
+	else
+	{
+		cout << "A smaller aperture lets in less light.\n";
+	}
+}
+
 
 int main()
 {
@@ -53,6 +86,9 @@ int main()
 	int iso;
 	int menuChoice;
 	char again;
+
+	// Store the user's photography information.
+	PhotoSettings photo;
 
 	const int NUMBER_OF_SHOTS = 3;
 	double shutterSamples[NUMBER_OF_SHOTS] = { 0.0, 0.0, 0.0 };
@@ -65,6 +101,17 @@ int main()
 	shutterDenom = getShutterDenom();
 	iso = getISO();
 
+	// Store the user's information in the struct.
+	photo.name = name;
+	photo.aperture = aperture;
+	photo.shutterDenom = shutterDenom;
+	photo.iso = iso;
+
+	// Display the photography settings.
+	showPhotoSettings(photo);
+
+	// Display a tip based on the aperture.
+	showApertureTip(photo);
 
 	// Collect three shutter speed samples
 	getShutterSamples(shutterSamples, NUMBER_OF_SHOTS);
