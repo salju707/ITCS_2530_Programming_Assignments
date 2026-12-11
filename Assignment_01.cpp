@@ -29,6 +29,85 @@ const int COLOR_RESULT = 10; // light  mint green
 const int COLOR_REPORT = 9; //light periwinkle blue 
 const int COLOR_ERROR = 12; //light coral red
 
+//////1
+// Class for storing and managing photography settings.
+class PhotoTracker
+{
+private:
+	PhotoSettings photo;
+	double shutterTimeMs;
+
+public:
+	PhotoTracker();
+
+	void setPhotoSettings(PhotoSettings newPhoto);
+
+	void showPhotoSettings() const;
+
+	void showApertureTip() const;
+
+	double getShutterTimeMs() const;
+};
+
+//////2
+// Initialize the photography settings.
+PhotoTracker::PhotoTracker()
+{
+	photo.name = "";
+	photo.aperture = 0.0;
+	photo.shutterDenom = 0.0;
+	photo.iso = 0;
+	shutterTimeMs = 0.0;
+}
+
+//////3
+// Store the photo settings and calculate shutter time.
+void PhotoTracker::setPhotoSettings(PhotoSettings newPhoto)
+{
+	photo = newPhoto;
+
+	if (photo.shutterDenom > 0)
+	{
+		shutterTimeMs = (1.0 / photo.shutterDenom) * 1000.0;
+	}
+	else
+	{
+		shutterTimeMs = 0.0;
+	}
+}
+
+//////4
+// Display the photography settings stored in the class.
+void PhotoTracker::showPhotoSettings() const
+{
+	cout << "\nPhotography Settings\n";
+	cout << "Name: " << photo.name << "\n";
+	cout << "Aperture: " << photo.aperture << "\n";
+	cout << "Shutter Speed: 1/" << photo.shutterDenom << "\n";
+	cout << "ISO: " << photo.iso << "\n";
+}
+
+//////5
+// Give a tip based on the aperture stored in the class.
+void PhotoTracker::showApertureTip() const
+{
+	if (photo.aperture <= WIDE_APERTURE)
+	{
+		cout << "A wide aperture lets in more light.\n";
+	}
+	else
+	{
+		cout << "A smaller aperture lets in less light.\n";
+	}
+}
+
+//////6
+// Return the calculated shutter time.
+double PhotoTracker::getShutterTimeMs() const
+{
+	return shutterTimeMs;
+}
+
 // function prototypes
 void setColor(int colorCode);
 void displayBanner();
@@ -90,6 +169,9 @@ int main()
 	// Store the user's photography information.
 	PhotoSettings photo;
 
+	//////7
+	PhotoTracker tracker;
+
 	const int NUMBER_OF_SHOTS = 3;
 	double shutterSamples[NUMBER_OF_SHOTS] = { 0.0, 0.0, 0.0 };
 
@@ -107,18 +189,28 @@ int main()
 	photo.shutterDenom = shutterDenom;
 	photo.iso = iso;
 
-	// Display the photography settings.
-	showPhotoSettings(photo);
+	//////8
+	// Send the photography settings to the class.
+	tracker.setPhotoSettings(photo);
 
+	//////9
+	// Display the photography settings.
+	tracker.showPhotoSettings();
+
+	//////10
 	// Display a tip based on the aperture.
-	showApertureTip(photo);
+	tracker.showApertureTip();
 
 	// Collect three shutter speed samples
 	getShutterSamples(shutterSamples, NUMBER_OF_SHOTS);
 
 
 	//derived values
-	double shutterMs = calcShutterMs(shutterDenom);
+
+	//////11
+	// Get the shutter time calculated by the class.
+	double shutterMs = tracker.getShutterTimeMs();
+
 	double brightness = calcBrightness(iso, shutterDenom, aperture);
 	double fasterShutter = calcFasterShutter(shutterDenom);
 
